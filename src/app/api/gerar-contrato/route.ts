@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ conteudo })
   } catch (error) {
-    console.error('[gerar-contrato]', error)
+    console.error('[gerar-contrato]', error instanceof Error ? error.message : error)
     return NextResponse.json(
       { error: 'Não foi possível gerar o contrato. Tente novamente.' },
       { status: 500 }
