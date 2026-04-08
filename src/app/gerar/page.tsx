@@ -3,8 +3,6 @@
 import { useState, useCallback } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { Header } from '@/components/layout/Header'
-import { Footer } from '@/components/layout/Footer'
 import { SeletorCategoria } from '@/components/contrato/SeletorCategoria'
 import { Formulario } from '@/components/contrato/Formulario'
 import { VisualizadorContrato } from '@/components/contrato/VisualizadorContrato'
@@ -28,8 +26,6 @@ export default function GerarPage() {
   const [loadingRegerar, setLoadingRegerar] = useState(false)
   const [loadingPDF, setLoadingPDF] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
-
-  // Auth modal
   const [modalLoginAberto, setModalLoginAberto] = useState(false)
 
   async function gerarContrato(dados: DadosContrato, novoEstilo?: EstiloContrato) {
@@ -75,13 +71,11 @@ export default function GerarPage() {
     }
   }
 
-  // Salva contrato no Supabase e inicia checkout Stripe
   const iniciarCheckout = useCallback(async () => {
     if (!contratoGerado || !dadosContrato) return
     setLoadingPDF(true)
     setErro(null)
     try {
-      // 1. Salvar contrato
       const salvarRes = await fetch('/api/salvar-contrato', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -90,7 +84,6 @@ export default function GerarPage() {
       const salvarData = await salvarRes.json()
       if (!salvarRes.ok) throw new Error(salvarData.error ?? 'Erro ao salvar contrato')
 
-      // 2. Criar sessão de checkout
       const checkoutRes = await fetch('/api/criar-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -100,11 +93,9 @@ export default function GerarPage() {
       if (!checkoutRes.ok) throw new Error(checkoutData.error ?? 'Erro ao criar checkout')
 
       if (checkoutData.already_paid) {
-        // Já pagou antes — leva direto para sucesso
         window.location.href = `/gerar/sucesso?contrato_id=${salvarData.id}`
         return
       }
-
       if (checkoutData.url) {
         window.location.href = checkoutData.url
       }
@@ -114,22 +105,17 @@ export default function GerarPage() {
     }
   }, [contratoGerado, dadosContrato])
 
-  // Clique em "Baixar PDF": verifica auth antes de cobrar
   async function handleDownloadPDF() {
     if (!contratoGerado || !dadosContrato) return
-
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
-
     if (!user) {
       setModalLoginAberto(true)
       return
     }
-
     await iniciarCheckout()
   }
 
-  // Callback do modal: usuário fez login, continua checkout
   const handleLoginSucesso = useCallback(async () => {
     setModalLoginAberto(false)
     await iniciarCheckout()
@@ -140,7 +126,6 @@ export default function GerarPage() {
     formulario: 'Preencha os dados',
     contrato: 'Seu contrato',
   }
-
   const ETAPAS: Etapa[] = ['categoria', 'formulario', 'contrato']
   const etapaIndex = ETAPAS.indexOf(etapa)
 
@@ -153,9 +138,7 @@ export default function GerarPage() {
     categoria !== null && (categoria !== 'outras' || categoriaCustom.trim().length > 0)
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-
+    <>
       <main className="flex-1 px-4 py-8 sm:px-6">
         <div className="mx-auto max-w-2xl">
           {/* Breadcrumb */}
@@ -178,7 +161,6 @@ export default function GerarPage() {
             </ol>
           </nav>
 
-          {/* Voltar */}
           {etapa !== 'categoria' && (
             <button
               onClick={voltarEtapa}
@@ -199,7 +181,6 @@ export default function GerarPage() {
             </div>
           )}
 
-          {/* Etapa 1 */}
           {etapa === 'categoria' && (
             <div className="space-y-6">
               <SeletorCategoria
@@ -218,7 +199,6 @@ export default function GerarPage() {
             </div>
           )}
 
-          {/* Etapa 2 */}
           {etapa === 'formulario' && categoria && (
             <Formulario
               categoria={categoria}
@@ -228,7 +208,6 @@ export default function GerarPage() {
             />
           )}
 
-          {/* Etapa 3 */}
           {etapa === 'contrato' && contratoGerado && (
             <div className="space-y-6">
               <VisualizadorContrato
@@ -252,8 +231,6 @@ export default function GerarPage() {
         </div>
       </main>
 
-      <Footer />
-
       {/* Modal de login — aparece APENAS ao clicar "Baixar PDF" */}
       <ModalLogin
         aberto={modalLoginAberto}
@@ -261,6 +238,6 @@ export default function GerarPage() {
         onSucesso={handleLoginSucesso}
         mensagem="Entre com seu e-mail para baixar o PDF do contrato."
       />
-    </div>
+    </>
   )
 }
