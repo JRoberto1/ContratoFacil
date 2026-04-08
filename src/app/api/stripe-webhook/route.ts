@@ -10,6 +10,12 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 })
 
 export async function POST(request: NextRequest) {
+  // Sem STRIPE_WEBHOOK_SECRET: retorna 200 silencioso (aguardando configuração)
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    console.log('[stripe-webhook] STRIPE_WEBHOOK_SECRET não configurada — ignorando evento')
+    return NextResponse.json({ received: true })
+  }
+
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
 
@@ -23,7 +29,7 @@ export async function POST(request: NextRequest) {
     event = stripe.webhooks.constructEvent(
       body,
       signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
+      process.env.STRIPE_WEBHOOK_SECRET
     )
   } catch (err) {
     console.error('[stripe-webhook] Assinatura inválida:', err)
@@ -42,7 +48,6 @@ export async function POST(request: NextRequest) {
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         )
 
-        // Marca como pago e recupera categoria para o e-mail
         const { data: contrato, error } = await supabase
           .from('contratos')
           .update({ pago: true, stripe_session_id: session.id })
@@ -54,7 +59,6 @@ export async function POST(request: NextRequest) {
           console.error('[stripe-webhook] Erro ao atualizar contrato:', error)
         }
 
-        // Busca e-mail do usuário para confirmação
         const { data: userData } = await supabase.auth.admin.getUserById(user_id)
         const email = userData.user?.email
 
@@ -63,7 +67,6 @@ export async function POST(request: NextRequest) {
           const categoriaLabel =
             CATEGORIAS_PROFISSIONAIS[categoriaKey]?.label ?? contrato.categoria
 
-          // Falha silenciosa — não deve derrubar o webhook
           await enviarConfirmacaoPagamento({
             email,
             contratoId: contrato_id,

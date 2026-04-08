@@ -1,8 +1,5 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
-const FROM = process.env.EMAIL_FROM ?? 'ContratoFácil <noreply@contratofacil.com.br>'
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://contratofacil.com.br'
 
 export async function enviarConfirmacaoPagamento({
@@ -14,6 +11,17 @@ export async function enviarConfirmacaoPagamento({
   contratoId: string
   categoria: string
 }) {
+  // Sem RESEND_API_KEY: loga no console e retorna sem erro
+  if (!process.env.RESEND_API_KEY) {
+    console.log(
+      `[email] RESEND_API_KEY não configurada — e-mail não enviado para ${email} (contrato ${contratoId})`
+    )
+    return
+  }
+
+  const resend = new Resend(process.env.RESEND_API_KEY)
+  const FROM =
+    process.env.EMAIL_FROM ?? 'ContratoFácil <noreply@contratofacil.com.br>'
   const dashboardUrl = `${APP_URL}/dashboard`
 
   const html = `
@@ -29,8 +37,6 @@ export async function enviarConfirmacaoPagamento({
     <tr>
       <td align="center">
         <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;max-width:560px;width:100%;">
-
-          <!-- Header -->
           <tr>
             <td style="background:#0A0A0B;padding:28px 32px;">
               <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;">
@@ -38,18 +44,15 @@ export async function enviarConfirmacaoPagamento({
               </span>
             </td>
           </tr>
-
-          <!-- Body -->
           <tr>
             <td style="padding:36px 32px;">
               <p style="margin:0 0 8px;font-size:22px;font-weight:700;color:#0A0A0B;">
                 Pagamento confirmado!
               </p>
               <p style="margin:0 0 24px;font-size:15px;color:#555;line-height:1.6;">
-                Seu contrato de <strong>${categoria}</strong> foi pago com sucesso e está disponível para download no seu painel.
+                Seu contrato de <strong>${categoria}</strong> foi pago com sucesso
+                e está disponível para download no seu painel.
               </p>
-
-              <!-- CTA -->
               <table cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="background:#00DC82;border-radius:8px;">
@@ -60,14 +63,11 @@ export async function enviarConfirmacaoPagamento({
                   </td>
                 </tr>
               </table>
-
               <p style="margin:24px 0 0;font-size:13px;color:#888;">
-                Se o botão não funcionar, acesse: <a href="${dashboardUrl}" style="color:#00DC82;">${dashboardUrl}</a>
+                Se o botão não funcionar: <a href="${dashboardUrl}" style="color:#00DC82;">${dashboardUrl}</a>
               </p>
             </td>
           </tr>
-
-          <!-- Footer -->
           <tr>
             <td style="background:#f9f9f9;padding:20px 32px;border-top:1px solid #eee;">
               <p style="margin:0;font-size:12px;color:#aaa;text-align:center;">
@@ -75,7 +75,6 @@ export async function enviarConfirmacaoPagamento({
               </p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>

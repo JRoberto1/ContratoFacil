@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 function SucessoContent() {
   const searchParams = useSearchParams()
   const contratoId = searchParams.get('contrato_id')
+  const sessionId = searchParams.get('session_id')
 
   const [loadingPDF, setLoadingPDF] = useState(false)
   const [verificando, setVerificando] = useState(true)
@@ -25,9 +26,47 @@ function SucessoContent() {
       return
     }
 
-    async function aguardarPagamento() {
+    async function confirmarPagamento() {
+      // 1. Tenta verificação direta via Stripe (funciona sem webhook)
+      if (sessionId) {
+        try {
+          const res = await fetch(
+            `/api/verificar-pagamento?session_id=${sessionId}&contrato_id=${contratoId}`
+          )
+          const data = await res.json()
+          if (data.pago) {
+            await carregarConteudo()
+            return
+          }
+        } catch {
+          // fallback para polling abaixo
+        }
+      }
+
+      // 2. Polling como fallback (webhook chegou antes)
+      await pollBancoDados()
+    }
+
+    async function carregarConteudo() {
       const supabase = createClient()
-      const TENTATIVAS = 12
+      const { data } = await supabase
+        .from('contratos')
+        .select('conteudo')
+        .eq('id', contratoId)
+        .single()
+
+      if (data?.conteudo) {
+        setConteudo(data.conteudo)
+        setVerificando(false)
+      } else {
+        setErro('Não foi possível carregar o contrato.')
+        setVerificando(false)
+      }
+    }
+
+    async function pollBancoDados() {
+      const supabase = createClient()
+      const TENTATIVAS = 8
       const INTERVALO = 1500
 
       for (let i = 0; i < TENTATIVAS; i++) {
@@ -37,7 +76,7 @@ function SucessoContent() {
           .eq('id', contratoId)
           .single()
 
-        if (data?.pago) {
+        if (data?.pago && data.conteudo) {
           setConteudo(data.conteudo)
           setVerificando(false)
           return
@@ -52,8 +91,8 @@ function SucessoContent() {
       setVerificando(false)
     }
 
-    aguardarPagamento()
-  }, [contratoId])
+    confirmarPagamento()
+  }, [contratoId, sessionId])
 
   async function baixarPDF() {
     if (!conteudo) return
@@ -103,11 +142,7 @@ function SucessoContent() {
 
       {!verificando && erro && (
         <>
-          <AlertCircle
-            size={40}
-            className="mx-auto mb-4 text-red-400"
-            aria-hidden="true"
-          />
+          <AlertCircle size={40} className="mx-auto mb-4 text-red-400" aria-hidden="true" />
           <h1
             style={{ fontFamily: 'var(--font-display)' }}
             className="text-xl font-bold text-[var(--cf-text)]"
@@ -115,10 +150,7 @@ function SucessoContent() {
             Algo deu errado
           </h1>
           <p className="mt-2 text-sm text-[var(--cf-muted)]">{erro}</p>
-          <Link
-            href="/gerar"
-            className="mt-6 inline-block text-sm text-[var(--cf-accent)] hover:underline"
-          >
+          <Link href="/gerar" className="mt-6 inline-block text-sm text-[var(--cf-accent)] hover:underline">
             Voltar e tentar novamente
           </Link>
         </>
@@ -126,11 +158,7 @@ function SucessoContent() {
 
       {!verificando && !erro && conteudo && (
         <>
-          <CheckCircle
-            size={48}
-            className="mx-auto mb-4 text-[var(--cf-accent)]"
-            aria-hidden="true"
-          />
+          <CheckCircle size={48} className="mx-auto mb-4 text-[var(--cf-accent)]" aria-hidden="true" />
           <h1
             style={{ fontFamily: 'var(--font-display)' }}
             className="text-2xl font-bold text-[var(--cf-text)]"
@@ -149,17 +177,15 @@ function SucessoContent() {
           </div>
 
           {erro && (
-            <p role="alert" className="mt-3 text-sm text-red-400">
-              {erro}
-            </p>
+            <p role="alert" className="mt-3 text-sm text-red-400">{erro}</p>
           )}
 
           <div className="mt-6">
             <Link
-              href="/gerar"
+              href="/dashboard"
               className="text-sm text-[var(--cf-muted)] transition-colors hover:text-[var(--cf-accent)]"
             >
-              Gerar outro contrato
+              Ver todos os meus contratos
             </Link>
           </div>
         </>
@@ -176,11 +202,7 @@ export default function SucessoPage() {
         <Suspense
           fallback={
             <div className="text-center">
-              <Loader2
-                size={32}
-                className="mx-auto animate-spin text-[var(--cf-accent)]"
-                aria-hidden="true"
-              />
+              <Loader2 size={32} className="mx-auto animate-spin text-[var(--cf-accent)]" aria-hidden="true" />
             </div>
           }
         >
