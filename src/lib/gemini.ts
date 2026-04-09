@@ -9,30 +9,43 @@ export async function gerarContratoComGemini(dados: DadosContrato): Promise<stri
   if (!apiKey) throw new Error('GEMINI_API_KEY não configurada')
 
   const prompt = buildPrompt(dados)
+  const MAX_TENTATIVAS = 3
+  const DELAY_MS = 2000
 
-  const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 4096,
-      },
-    }),
-  })
+  for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
+    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4096,
+        },
+      }),
+    })
 
-  if (!response.ok) {
-    const error = await response.text()
-    throw new Error(`Gemini API error ${response.status}: ${error}`)
+    if (response.ok) {
+      const data = await response.json()
+      const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text
+      if (!texto) throw new Error('Resposta inválida da Gemini API')
+      return texto
+    }
+
+    const status = response.status
+    const errorText = await response.text()
+
+    // Se for 503 ou 429, tenta novamente após delay
+    if ((status === 503 || status === 429) && tentativa < MAX_TENTATIVAS) {
+      console.warn(`[gemini] Tentativa ${tentativa} falhou (${status}). Aguardando ${DELAY_MS * tentativa}ms...`)
+      await new Promise(resolve => setTimeout(resolve, DELAY_MS * tentativa))
+      continue
+    }
+
+    throw new Error(`Gemini API error ${status}: ${errorText}`)
   }
 
-  const data = await response.json()
-  const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text
-
-  if (!texto) throw new Error('Resposta inválida da Gemini API')
-
-  return texto
+  throw new Error('Gemini API indisponível após múltiplas tentativas')
 }
 
 function buildPrompt(dados: DadosContrato): string {
