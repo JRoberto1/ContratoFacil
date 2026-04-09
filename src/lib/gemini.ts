@@ -2,8 +2,8 @@ import type { DadosContrato } from '@/types/contrato'
 import { CATEGORIAS_PROFISSIONAIS } from '@/types/contrato'
 
 const MODELOS_FALLBACK = [
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent',
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-latest:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent',
@@ -45,7 +45,12 @@ export async function gerarContratoComGemini(dados: DadosContrato): Promise<stri
           await new Promise(resolve => setTimeout(resolve, waitTime))
           continue
         }
-        console.warn(`[gemini] ${modelUrl} indisponível. Tentando próximo modelo...`)
+        console.warn(`[gemini] ${modelUrl} indisponível após 3 tentativas. Tentando próximo modelo...`)
+        break
+      }
+
+      if (status === 404) {
+        console.warn(`[gemini] ${modelUrl} retornou 404 (Não suportado/Não encontrado). Pulando para próximo modelo...`)
         break
       }
 
