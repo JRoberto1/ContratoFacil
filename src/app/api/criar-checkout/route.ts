@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     if (!appUrl.startsWith('http://') && !appUrl.startsWith('https://')) {
       appUrl = appUrl.includes('localhost') ? `http://${appUrl}` : `https://${appUrl}`
     }
-    const precoCentavos = Number(process.env.PRECO_PDF_CENTAVOS ?? '990')
+    const precoCentavos = parseInt(process.env.PRECO_PDF_CENTAVOS || '490')
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',

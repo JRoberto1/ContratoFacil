@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Zap, Shield, DollarSign, ArrowRight } from 'lucide-react'
+import { Zap, Shield, DollarSign, ArrowRight, Check } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Card } from '@/components/ui/Card'
@@ -126,6 +126,80 @@ export default function HomePage() {
               Começar agora
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
+          </div>
+        </section>
+        {/* Planos de Preço */}
+        <section className="px-4 pb-20 sm:px-6" aria-labelledby="planos-titulo">
+          <div className="mx-auto max-w-6xl">
+            <h2
+              id="planos-titulo"
+              style={{ fontFamily: 'var(--font-display)' }}
+              className="mb-10 text-center text-2xl font-bold text-[var(--cf-text)] sm:text-3xl"
+            >
+              Nossos Planos
+            </h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Grátis */}
+              <div className="flex flex-col rounded-[var(--radius-md)] border border-[var(--cf-border)] bg-[var(--cf-surface)] p-6">
+                <h3 className="text-lg font-bold text-[var(--cf-text)]">Plano Grátis</h3>
+                <p className="mt-2 text-3xl font-bold text-[var(--cf-text)]">R$ 0</p>
+                <ul className="mt-6 flex-1 space-y-3">
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> 2 contratos por mês</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Download em PDF</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Categorias básicas</li>
+                </ul>
+              </div>
+
+              {/* Avulso */}
+              <div className="flex flex-col rounded-[var(--radius-md)] border-2 border-[var(--cf-accent)] bg-[var(--cf-surface)] p-6 relative">
+                <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-1/2 bg-[var(--cf-accent)] text-[var(--cf-black)] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                  Recomendado
+                </div>
+                <h3 className="text-lg font-bold text-[var(--cf-text)]">Avulso</h3>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <p className="text-3xl font-bold text-[var(--cf-text)]">R$ 4,90</p>
+                  <span className="text-sm text-[var(--cf-muted)]">por contrato</span>
+                </div>
+                <ul className="mt-6 flex-1 space-y-3">
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> 1 contrato completo</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Todas as categorias</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Download imediato em PDF</li>
+                </ul>
+                <Link
+                  href="/gerar"
+                  className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[var(--cf-accent)] py-2.5 text-sm font-semibold text-[var(--cf-black)] transition-all hover:bg-[var(--cf-accent-hover)]"
+                >
+                  Começar agora
+                </Link>
+              </div>
+
+              {/* Mensal */}
+              <div className="flex flex-col rounded-[var(--radius-md)] border border-[var(--cf-border)] bg-[var(--cf-surface)] p-6">
+                <h3 className="text-lg font-bold text-[var(--cf-text)]">Mensal</h3>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <p className="text-3xl font-bold text-[var(--cf-text)]">R$ 19</p>
+                  <span className="text-sm text-[var(--cf-muted)]">/mês</span>
+                </div>
+                <ul className="mt-6 flex-1 space-y-3">
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Contratos ilimitados</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Todas as categorias</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Histórico de contratos</li>
+                </ul>
+              </div>
+
+              {/* Anual */}
+              <div className="flex flex-col rounded-[var(--radius-md)] border border-[var(--cf-border)] bg-[var(--cf-surface)] p-6">
+                <h3 className="text-lg font-bold text-[var(--cf-text)]">Anual</h3>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <p className="text-3xl font-bold text-[var(--cf-text)]">R$ 159</p>
+                  <span className="text-sm text-[var(--cf-muted)]">/ano</span>
+                </div>
+                <ul className="mt-6 flex-1 space-y-3">
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Tudo do Mensal</li>
+                  <li className="flex gap-2 text-[var(--cf-muted)] text-sm"><Check size={18} className="text-[var(--cf-accent)] shrink-0"/> Melhor custo-benefício</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </section>
       </main>

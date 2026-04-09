@@ -17,17 +17,35 @@ export function HeaderNav({ user }: HeaderNavProps) {
     window.location.href = '/'
   }
 
+  async function handleLogin() {
+    const supabase = createClient()
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    })
+  }
+
   if (!user) {
     return (
       <nav className="flex items-center gap-3">
-        <Link href="/gerar">
-          <Button variant="outline" size="sm">
-            Entrar
-          </Button>
-        </Link>
+        <Button variant="outline" size="sm" onClick={handleLogin}>
+          Entrar
+        </Button>
       </nav>
     )
   }
+
+  const getInitials = (name?: string) => {
+    if (!name) return 'U'
+    const parts = name.split(' ').filter(Boolean)
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+    return name.slice(0, 2).toUpperCase()
+  }
+
+  const userName = user.user_metadata?.full_name || user.email || 'User'
+  const initials = getInitials(userName)
 
   return (
     <nav className="flex items-center gap-2">
@@ -38,6 +56,13 @@ export function HeaderNav({ user }: HeaderNavProps) {
         <LayoutDashboard size={15} aria-hidden="true" />
         <span className="hidden sm:inline">Meus contratos</span>
       </Link>
+
+      <div 
+        className="ml-2 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cf-accent)] text-xs font-bold text-[var(--cf-black)]" 
+        title={userName}
+      >
+        {initials}
+      </div>
 
       <button
         onClick={handleLogout}

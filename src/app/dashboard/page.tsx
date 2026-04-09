@@ -34,6 +34,9 @@ export default async function DashboardPage() {
           {/* Page header */}
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
+              <div className="mb-2 text-sm font-medium text-[var(--cf-accent)]">
+                Bem-vindo(a), {user.user_metadata?.full_name || user.email}
+              </div>
               <h1
                 style={{ fontFamily: 'var(--font-display)' }}
                 className="text-2xl font-bold text-[var(--cf-text)] sm:text-3xl"
