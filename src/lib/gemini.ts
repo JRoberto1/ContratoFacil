@@ -2,11 +2,13 @@ import type { DadosContrato } from '@/types/contrato'
 import { CATEGORIAS_PROFISSIONAIS } from '@/types/contrato'
 
 const MODELOS_FALLBACK = [
-  'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent',
-  'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-002:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro-002:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.0-pro:generateContent',
 ]
 
 export async function gerarContratoComGemini(dados: DadosContrato): Promise<string> {
@@ -16,7 +18,7 @@ export async function gerarContratoComGemini(dados: DadosContrato): Promise<stri
   const prompt = buildPrompt(dados)
 
   for (const modelUrl of MODELOS_FALLBACK) {
-    for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    for (let tentativa = 1; tentativa <= 4; tentativa++) {
       const response = await fetch(`${modelUrl}?key=${apiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -39,13 +41,13 @@ export async function gerarContratoComGemini(dados: DadosContrato): Promise<stri
       const status = response.status
 
       if (status === 503 || status === 429) {
-        if (tentativa < 3) {
-          const waitTime = tentativa * 2000;
+        if (tentativa < 4) {
+          const waitTime = tentativa * 4000;
           console.warn(`[gemini] ${modelUrl} retornou ${status}. Aguardando ${waitTime}ms (tentativa ${tentativa})...`)
           await new Promise(resolve => setTimeout(resolve, waitTime))
           continue
         }
-        console.warn(`[gemini] ${modelUrl} indisponível após 3 tentativas. Tentando próximo modelo...`)
+        console.warn(`[gemini] ${modelUrl} indisponível após 4 tentativas. Tentando próximo modelo...`)
         break
       }
 
