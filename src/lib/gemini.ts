@@ -2,9 +2,9 @@ import type { DadosContrato } from '@/types/contrato'
 import { CATEGORIAS_PROFISSIONAIS } from '@/types/contrato'
 
 const MODELOS_FALLBACK = [
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash:generateContent',
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent',
 ]
 
 export async function gerarContratoComGemini(dados: DadosContrato): Promise<string> {
