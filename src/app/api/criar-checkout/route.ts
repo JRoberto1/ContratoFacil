@@ -2,11 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-03-25.dahlia',
-})
-
 export async function POST(request: NextRequest) {
+  console.log('[criar-checkout] Stripe key presente:', !!process.env.STRIPE_SECRET_KEY)
+
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.error('[criar-checkout] STRIPE_SECRET_KEY não configurada')
+    return NextResponse.json({ error: 'Pagamento não configurado' }, { status: 503 })
+  }
+
+  // Inicializa dentro do handler para falhar com mensagem clara
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: '2026-03-25.dahlia',
+  })
+
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -21,7 +29,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'ID do contrato ausente' }, { status: 400 })
     }
 
-    // Verifica se o contrato pertence ao usuário
     const { data: contrato, error: contratoError } = await supabase
       .from('contratos')
       .select('id, pago')
@@ -30,10 +37,10 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (contratoError || !contrato) {
+      console.error('[criar-checkout] Contrato não encontrado:', contratoError?.message)
       return NextResponse.json({ error: 'Contrato não encontrado' }, { status: 404 })
     }
 
-    // Se já pagou, não cobra de novo
     if (contrato.pago) {
       return NextResponse.json({ already_paid: true })
     }
@@ -62,13 +69,18 @@ export async function POST(request: NextRequest) {
           },
         },
       ],
-      success_url: `${appUrl}/gerar/sucesso?contrato_id=${contrato_id}&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${appUrl}/gerar?sucesso=true`,
       cancel_url: `${appUrl}/gerar`,
     })
 
+    console.log('[criar-checkout] Sessão criada:', session.id)
     return NextResponse.json({ url: session.url })
   } catch (error) {
-    console.error('[criar-checkout]', error)
-    return NextResponse.json({ error: 'Erro ao criar checkout' }, { status: 500 })
+    console.error('[criar-checkout] Erro:', error instanceof Error ? error.message : error)
+    console.error('[criar-checkout] Stripe key presente:', !!process.env.STRIPE_SECRET_KEY)
+    return NextResponse.json(
+      { error: 'Erro ao criar checkout', detalhe: error instanceof Error ? error.message : 'Erro desconhecido' },
+      { status: 500 }
+    )
   }
 }
