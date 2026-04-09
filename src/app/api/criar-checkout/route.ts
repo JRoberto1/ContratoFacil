@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ already_paid: true })
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL
+    let appUrl = process.env.NEXT_PUBLIC_APP_URL || request.headers.get('origin') || 'http://localhost:3000'
+    if (!appUrl.startsWith('http://') && !appUrl.startsWith('https://')) {
+      appUrl = appUrl.includes('localhost') ? `http://${appUrl}` : `https://${appUrl}`
+    }
     const precoCentavos = Number(process.env.PRECO_PDF_CENTAVOS ?? '990')
 
     const session = await stripe.checkout.sessions.create({
