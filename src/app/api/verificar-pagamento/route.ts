@@ -2,16 +2,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-03-25.dahlia',
-})
-
 /**
  * Fallback para quando o webhook não está configurado.
  * Verifica o pagamento diretamente na Stripe API e marca o contrato como pago.
  * Chamado pela página /gerar/sucesso após redirect do Stripe.
  */
 export async function GET(request: NextRequest) {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return NextResponse.json({ error: 'Pagamento não configurado' }, { status: 503 })
+  }
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: '2026-03-25.dahlia',
+  })
+
   const { searchParams } = new URL(request.url)
   const sessionId = searchParams.get('session_id')
   const contratoId = searchParams.get('contrato_id')

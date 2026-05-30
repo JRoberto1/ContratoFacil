@@ -18,13 +18,15 @@ export function ModalLogin({ aberto, onFechar, onSucesso, mensagem }: ModalLogin
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
-  // Reset state when modal opens/closes
+  // Reset state when modal closes
   useEffect(() => {
     if (!aberto) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setEmail('')
       setEnviado(false)
       setErro(null)
       setLoading(false)
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [aberto])
 
@@ -38,7 +40,7 @@ export function ModalLogin({ aberto, onFechar, onSucesso, mensagem }: ModalLogin
   }, [aberto, onFechar])
 
   // Watch for sign-in after magic link click
-  const handleSucesso = useCallback(onSucesso, [onSucesso])
+  const handleSucesso = useCallback(() => onSucesso(), [onSucesso])
   useEffect(() => {
     if (!aberto) return
     const supabase = createClient()
