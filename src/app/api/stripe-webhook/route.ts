@@ -5,11 +5,15 @@ import { enviarConfirmacaoPagamento } from '@/lib/email'
 import { CATEGORIAS_PROFISSIONAIS } from '@/types/contrato'
 import type { CategoriaProfissional } from '@/types/contrato'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-03-25.dahlia',
-})
-
 export async function POST(request: NextRequest) {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.log('[stripe-webhook] STRIPE_SECRET_KEY não configurada — ignorando evento')
+    return NextResponse.json({ received: true })
+  }
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: '2026-03-25.dahlia',
+  })
   // Sem STRIPE_WEBHOOK_SECRET: retorna 200 silencioso (aguardando configuração)
   if (!process.env.STRIPE_WEBHOOK_SECRET) {
     console.log('[stripe-webhook] STRIPE_WEBHOOK_SECRET não configurada — ignorando evento')

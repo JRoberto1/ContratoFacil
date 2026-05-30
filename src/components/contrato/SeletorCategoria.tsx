@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import {
   Camera, Video, Palette, Code2, Share2, PenLine, Brush, Layers, Film, Plus,
 } from 'lucide-react'
